@@ -14,7 +14,7 @@ export async function GET() {
   }
 
   try {
-    // Correctly structured live endpoint string passing the Vercel cloud environment key
+    // Standardized cloud endpoint format passing your Vercel secret key dynamically
     const response = await axios.get(
       `https://mockaroo.com{apiKey}`,
       {
