@@ -107,7 +107,7 @@ export default function CRMDashboard() {
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-100">{selectedCompany}</h2>
             <div className="flex gap-4 items-center mt-1 text-sm text-slate-400">
-              <span>Tier: <strong className="text-slate-200">{filteredUsers[0]?.account_tier}</strong></span>
+              <span>Tier: <strong className="text-slate-200">{filteredUsers[0]?.account_tier || 'N/A'}</strong></span>
               <span>•</span>
               <span>Allocated Seats: <strong className="text-slate-200">{totalSeats}</strong></span>
             </div>
