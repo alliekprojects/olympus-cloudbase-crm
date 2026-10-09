@@ -1,4 +1,6 @@
+// crm-app/src/app/api/dashboard/route.ts
 import { NextResponse } from 'next/server';
+import axios from 'axios';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,35 +9,34 @@ export async function GET() {
 
   if (!apiKey) {
     return NextResponse.json(
-      { success: false, error: 'MOCKAROO_API_KEY is completely missing from Vercel environment settings.' },
+      { success: false, error: 'MOCKAROO_API_KEY is missing from Vercel environment settings.' },
       { status: 500 }
     );
   }
 
   try {
-    // Pass your live API key directly through the standard cloud endpoint format
-    const response = await fetch(
+    // Fire a robust live API call directly to your cloud schema using Axios
+    const response = await axios.get(
       `https://mockaroo.com{apiKey}`,
       {
-        method: 'GET',
-        headers: { 
+        headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json'
         },
-        next: { revalidate: 0 } // Bypasses caches so it updates when your schema updates!
+        timeout: 10000 // 10-second safety gateway timeout
       }
     );
 
-    if (!response.ok) {
-      throw new Error(`Mockaroo Database responded with error code: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return NextResponse.json({ success: true, count: data.length, users: data });
+    // Stream your live, custom-generating Mockaroo database rows directly to the UI
+    return NextResponse.json({ success: true, count: response.data.length, users: response.data });
 
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, errorMessage: error.message },
+      { 
+        success: false, 
+        errorMessage: error.message || 'Failed to establish cloud API handshake.',
+        details: error.response?.data || 'No response payload'
+      },
       { status: 500 }
     );
   }
