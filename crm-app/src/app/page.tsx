@@ -67,23 +67,21 @@ export default function CRMDashboard() {
   return (
     <main className="flex h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 font-sans">
       
-      {/* 🏛️ LEFT COLUMN: SEARCH SIDEBAR */}
+      {/* SIDEBAR */}
       <section className="w-80 border-r border-slate-800 bg-slate-900/50 flex flex-col">
         <div className="p-4 border-b border-slate-800">
           <h1 className="text-lg font-bold tracking-wider text-amber-500 uppercase">Olympus CloudBase</h1>
           <p className="text-xs text-slate-400">Enterprise SaaS Portfolio Matrix</p>
-          
           <div className="mt-4 relative">
             <input 
               type="text"
               placeholder="Search company..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
             />
           </div>
         </div>
-
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {filteredCompanyList.map((company) => (
             <button
@@ -92,7 +90,7 @@ export default function CRMDashboard() {
               className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                 selectedCompany === company 
                   ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' 
-                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-transparent'
+                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
               }`}
             >
               🏢 {company}
@@ -101,13 +99,13 @@ export default function CRMDashboard() {
         </div>
       </section>
 
-      {/* 🖥️ RIGHT COLUMN: MAIN WORKSPACE DISPLAY */}
+      {/* WORKSPACE AREA */}
       <section className="flex-1 flex flex-col overflow-hidden bg-slate-950">
         <header className="p-6 border-b border-slate-800 bg-slate-900/20 flex flex-col justify-between sm:flex-row sm:items-center gap-4">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-100">{selectedCompany}</h2>
             <div className="flex gap-4 items-center mt-1 text-sm text-slate-400">
-              <span>Tier: <strong className="text-slate-200">{filteredUsers[0]?.account_tier || 'N/A'}</strong></span>
+              <span>Tier: <strong className="text-slate-200">{filteredUsers[0]?.account_tier || 'Growth'}</strong></span>
               <span>•</span>
               <span>Allocated Seats: <strong className="text-slate-200">{totalSeats}</strong></span>
             </div>
@@ -146,7 +144,7 @@ export default function CRMDashboard() {
               </div>
 
               <div className="border border-slate-800 bg-slate-900/20 rounded-xl overflow-hidden mt-6">
-                <div className="p-4 bg-slate-900/50 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">User Seat Activity Tracking Logs</div>
+                <div className="p-4 bg-slate-900/50 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">User Activity Logs</div>
                 <div className="divide-y divide-slate-800/60 max-h-96 overflow-y-auto">
                   {filteredUsers.map((user) => (
                     <div key={user.user_id} className="p-4 flex justify-between items-center text-sm">
@@ -194,3 +192,4 @@ export default function CRMDashboard() {
           {activeTab === 'support' && (
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-slate-200">⚠️ Account Friction Monitoring</h3>
+              <p className="text-sm text-slate-400">Total Unresolved Tickets: <strong className="text-red-400">{openTicketCount}</strong></p>
