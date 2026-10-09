@@ -13,15 +13,16 @@ export async function GET() {
   }
 
   try {
-    // 2. Fetch all 448 rows from your live cloud database stream
+    // 2. Fetch all 448 rows from your live cloud database stream via the direct proxy endpoint
     const response = await fetch(
       `https://mockaroo.com{apiKey}`,
       {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
-        next: { revalidate: 60 } // Smart cloud cache: refreshes data every 60 seconds
+        next: { revalidate: 0 } 
       }
     );
+  }
 
     if (!response.ok) {
       throw new Error(`Mockaroo Database returned error status: ${response.status}`);
