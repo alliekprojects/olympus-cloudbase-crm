@@ -13,12 +13,16 @@ export async function GET() {
   }
 
   try {
+    // Pass your live API key directly through the standard cloud endpoint format
     const response = await fetch(
       `https://mockaroo.com{apiKey}`,
       {
         method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-        next: { revalidate: 0 }
+        headers: { 
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        next: { revalidate: 0 } // Bypasses caches so it updates when your schema updates!
       }
     );
 
