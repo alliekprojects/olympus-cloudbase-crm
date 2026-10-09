@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olympus CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marble:#eceef0; --paper:#f8f9fa; --aegean:#1c4a73; --aegean-d:#12304c;
+  --bronze:#a2702a; --text:#15212f; --muted:#5d6b7a; --line:#d3d9df;
+  --warn:#b4452c; --ok:#2f7a57;
+  --serif:'Spectral',Georgia,serif; --sans:'Instrument Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--marble:#0f1a26;--paper:#16253a;--aegean:#7fb0dc;--aegean-d:#a9cbe9;--bronze:#d9a45a;--text:#e6ebf0;--muted:#98a6b5;--line:#2a3b52;--warn:#e8836b;--ok:#6cc59a}
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 var(--sans);background:var(--marble);color:var(--text)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.app{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);background:var(--paper);padding:24px 0;display:flex;flex-direction:column}
+aside h1{font:600 24px var(--serif);margin:0 24px 4px;color:var(--aegean-d)}
+aside p.sub{margin:0 24px 16px;color:var(--muted);font-size:13px}
+#search{margin:0 24px 12px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--marble);color:var(--text);font:inherit}
+#list{overflow:auto;flex:1}
+.acct{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:12px 24px;cursor:pointer}
+.acct:hover{background:var(--marble)}
+.acct[aria-current=true]{border-left-color:var(--bronze);background:var(--marble)}
+.acct b{display:block;font-weight:600}
+.acct span{font-size:13px;color:var(--muted)}
+main{padding:36px 44px;max-width:1100px}
+header.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+header.head h2{font:600 34px/1.15 var(--serif);margin:0}
+.tier{color:var(--muted);margin-top:4px}
+.renew{text-align:right}
+.renew strong{font:600 30px var(--serif);color:var(--bronze);display:block;line-height:1}
+.renew small{color:var(--muted)}
+.term{margin:26px 0 8px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.term i{display:block;height:100%;background:var(--aegean)}
+.dates{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.stats{display:flex;gap:44px;flex-wrap:wrap;margin:32px 0;padding:20px 0;border-block:1px solid var(--line)}
+.stats div strong{display:block;font:600 26px var(--serif)}
+.stats div span{font-size:13px;color:var(--muted)}
+.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;font-size:13px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+.who small{display:block;color:var(--muted)}
+.role{font-size:13px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;white-space:nowrap}
+.role.poc{border-color:var(--bronze);color:var(--bronze)}
+.wrap{overflow-x:auto}
+.msg{padding:48px;color:var(--muted)}
+.msg code{background:var(--paper);padding:1px 6px;border-radius:3px}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr}
+  aside{border-right:0;border-bottom:1px solid var(--line);max-height:42vh}
+  main{padding:24px 18px}
+  .renew{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>Olympus CRM</h1>
+    <p class="sub" id="count">Loading accounts…</p>
+    <input id="search" type="search" placeholder="Search accounts" aria-label="Search accounts">
+    <div id="list"></div>
+  </aside>
+  <main id="detail"><div class="msg">Loading telemetry…</div></main>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString();
+let accounts = [], selected = null;
+
+// The API returns one row per user, with account fields repeated. Group into accounts.
+function group(rows){
+  const map = new Map();
+  for (const r of rows){
+    if (!map.has(r.account_ID)){
+      map.set(r.account_ID, {
+        id:r.account_ID, name:r.company_name, tier:r.account_tier, seats:r.contract_seats,
+        start:new Date(r.contract_start_date), end:new Date(r.contract_end_date), users:[]
+      });
+    }
+    map.get(r.account_ID).users.push(r);
+  }
+  return [...map.values()].map(a => ({
+    ...a,
+    annual:  a.users.reduce((s,u)=>s+u.annual_app_logins,0),
+    tickets: a.users.reduce((s,u)=>s+u.support_tickets_opened,0),
+    dormant: a.users.filter(u=>u.weekly_app_logins===0).length
+  }));
+}
+
+function renderList(filter=''){
+  const q = filter.toLowerCase();
+  const items = accounts.filter(a => a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
+  $('#list').innerHTML = items.map(a => `
+    <button class="acct" data-id="${esc(a.id)}" aria-current="${a.id===selected}">
+      <b>${esc(a.name)}</b><span>${esc(a.tier)} · ${a.users.length} users</span>
+    </button>`).join('') || '<div class="msg">No accounts match.</div>';
+}
+
+function renderDetail(){
+  const a = accounts.find(x => x.id === selected);
+  if (!a) return;
+  const now = new Date(), total = a.end - a.start;
+  const pct = Math.min(100, Math.max(0, (now - a.start) / total * 100));
+  const days = Math.ceil((a.end - now) / 864e5);
+  const date = d => d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+  $('#detail').innerHTML = `
+    <header class="head">
+      <div><h2>${esc(a.name)}</h2><div class="tier">${esc(a.tier)} · ${esc(a.id)}</div></div>
+      <div class="renew"><strong>${days > 0 ? fmt(days) : 'Expired'}</strong><small>${days > 0 ? 'days until renewal' : 'contract ended'}</small></div>
+    </header>
+    <div class="term" role="img" aria-label="${Math.round(pct)}% of contract term elapsed"><i style="width:${pct}%"></i></div>
+    <div class="dates"><span>${date(a.start)}</span><span>${date(a.end)}</span></div>
+    <div class="stats">
+      <div><strong>${a.users.length} of ${fmt(a.seats)}</strong><span>seats with users on record</span></div>
+      <div><strong>${fmt(a.annual)}</strong><span>annual logins</span></div>
+      <div><strong>${a.tickets}</strong><span>support tickets</span></div>
+      <div><strong class="${a.dormant?'warn':''}">${a.dormant}</strong><span>no logins this week</span></div>
+    </div>
+    <div class="wrap"><table>
+      <thead><tr><th>User</th><th>Role</th><th class="n">Week</th><th class="n">Month</th><th class="n">Quarter</th><th class="n">Year</th><th class="n">Tickets</th></tr></thead>
+      <tbody>${[...a.users].sort((x,y)=>y.annual_app_logins-x.annual_app_logins).map(u => `
+        <tr>
+          <td class="who">${esc(u.first_name)}<small>${esc(u.email)}</small></td>
+          <td><span class="role ${u.user_role==='POC'?'poc':''}">${esc(u.user_role)}</span></td>
+          <td class="n ${u.weekly_app_logins===0?'warn':''}">${u.weekly_app_logins}</td>
+          <td class="n">${u.monthly_app_logins}</td>
+          <td class="n">${u.quarterly_app_logins}</td>
+          <td class="n">${fmt(u.annual_app_logins)}</td>
+          <td class="n">${u.support_tickets_opened}</td>
+        </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('.acct'); if (!b) return;
+  selected = b.dataset.id; renderList($('#search').value); renderDetail();
+});
+$('#search').addEventListener('input', e => renderList(e.target.value));
+
+(async () => {
+  try {
+    const res = await fetch('/api/telemetry?count=100');
+    if (!res.ok) throw new Error((await res.json().catch(()=>({}))).error || res.status);
+    accounts = group(await res.json());
+    $('#count').textContent = `${accounts.length} account${accounts.length===1?'':'s'}`;
+    selected = accounts[0]?.id;
+    renderList(); renderDetail();
+  } catch (err) {
+    $('#count').textContent = 'Could not load';
+    $('#detail').innerHTML = `<div class="msg">Telemetry failed to load (${esc(err.message)}). Run the app with <code>vercel dev</code> and check that <code>MOCKAROO_API_KEY</code> is set.</div>`;
+  }
+})();
+</script>
+</body>
+</html>
