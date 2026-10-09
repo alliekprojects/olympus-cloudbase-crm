@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'MOCKAROO_API_KEY is not set' });
   }
 
-  const count = Math.min(Math.max(parseInt(req.query.count, 10) || 50, 1), 100);
+  const count = Math.min(Math.max(parseInt(req.query.count, 10) || 50, 1), 1000);
   const url =
     'https://api.mockaroo.com/api/generate.json' +
     `?key=${encodeURIComponent(process.env.MOCKAROO_API_KEY)}` +
