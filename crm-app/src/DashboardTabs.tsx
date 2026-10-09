@@ -1,7 +1,7 @@
 // crm-app/src/app/DashboardTabs.tsx
 'use client';
 
-import { UserTelemetry } from '../types/crm';
+import { UserTelemetry } from './types/crm';
 
 interface TabsProps {
   activeTab: 'engagement' | 'contacts' | 'support' | 'mcp';

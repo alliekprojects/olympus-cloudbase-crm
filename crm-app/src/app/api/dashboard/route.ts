@@ -9,13 +9,12 @@ export async function GET() {
 
   if (!apiKey) {
     return NextResponse.json(
-      { success: false, error: 'MOCKAROO_API_KEY is missing from Vercel environment settings.' },
+      { success: false, error: 'MOCKAROO_API_KEY is completely missing from Vercel environment settings.' },
       { status: 500 }
     );
   }
 
   try {
-    // Correctly structured live endpoint string passing the Vercel cloud environment key
     const response = await axios.get(
       `https://mockaroo.com{apiKey}`,
       {

@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { UserTelemetry } from '../types/crm';
-import DashboardTabs from './DashboardTabs';
+import DashboardTabs from '../DashboardTabs';
 
 export default function CRMDashboard() {
   const [allUsers, setAllUsers] = useState<UserTelemetry[]>([]);
