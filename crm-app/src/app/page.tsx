@@ -2,10 +2,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { UserTelemetry } from '@/types/crm';
+import { UserTelemetry } from '../types/crm';
 
 export default function CRMDashboard() {
-  // 1. Core Reactive States
   const [allUsers, setAllUsers] = useState<UserTelemetry[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserTelemetry[]>([]);
   const [companies, setCompanies] = useState<string[]>([]);
@@ -14,7 +13,6 @@ export default function CRMDashboard() {
   const [activeTab, setActiveTab] = useState<'engagement' | 'contacts' | 'support' | 'mcp'>('engagement');
   const [loading, setLoading] = useState<boolean>(true);
 
-  // 2. Fetch all telemetry records from our secure backend API route
   useEffect(() => {
     async function loadCRMData() {
       try {
@@ -23,14 +21,10 @@ export default function CRMDashboard() {
         
         if (result.success && result.users) {
           setAllUsers(result.users);
-          
-          // Dynamically extract the unique list of companies from the mock dataset
           const uniqueCompanies: string[] = Array.from(
             new Set(result.users.map((u: UserTelemetry) => u.company_name))
           );
           setCompanies(uniqueCompanies);
-          
-          // Select the first company in the list by default
           if (uniqueCompanies.length > 0) {
             setSelectedCompany(uniqueCompanies[0]);
           }
@@ -44,18 +38,15 @@ export default function CRMDashboard() {
     loadCRMData();
   }, []);
 
-  // 3. Re-filter data when user switches selected companies
   useEffect(() => {
     const matched = allUsers.filter(u => u.company_name === selectedCompany);
     setFilteredUsers(matched);
   }, [selectedCompany, allUsers]);
 
-  // Sidebar search filter logic
   const filteredCompanyList = companies.filter(company =>
     company.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Quick mathematical aggregates for the selected company card profile
   const totalSeats = filteredUsers[0]?.contract_seats || 0;
   const activeUserCount = filteredUsers.length;
   const totalWeeklyLogins = filteredUsers.reduce((sum, u) => sum + (u.weekly_app_logins || 0), 0);
@@ -93,7 +84,6 @@ export default function CRMDashboard() {
           </div>
         </div>
 
-        {/* Dynamic Company Feed */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {filteredCompanyList.map((company) => (
             <button
@@ -113,8 +103,6 @@ export default function CRMDashboard() {
 
       {/* 🖥️ RIGHT COLUMN: MAIN WORKSPACE DISPLAY */}
       <section className="flex-1 flex flex-col overflow-hidden bg-slate-950">
-        
-        {/* Dynamic Client Top Header */}
         <header className="p-6 border-b border-slate-800 bg-slate-900/20 flex flex-col justify-between sm:flex-row sm:items-center gap-4">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-100">{selectedCompany}</h2>
@@ -126,16 +114,13 @@ export default function CRMDashboard() {
           </div>
         </header>
 
-        {/* 🗂️ THE FOUR PRIMARY DATA TABS MENU */}
         <nav className="flex border-b border-slate-800 bg-slate-900/10 px-6">
           {(['engagement', 'contacts', 'support', 'mcp'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`py-3.5 px-4 text-sm font-semibold border-b-2 uppercase tracking-wider transition-all ${
-                activeTab === tab
-                  ? 'border-amber-500 text-amber-500'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                activeTab === tab ? 'border-amber-500 text-amber-500' : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
               {tab === 'mcp' ? 'Contract MCP Layer' : tab}
@@ -143,17 +128,9 @@ export default function CRMDashboard() {
           ))}
         </nav>
 
-        {/* DYNAMIC TAB DISPLAY WORKSPACE */}
         <div className="flex-1 overflow-y-auto p-6">
-          
           {activeTab === 'engagement' && (
             <div className="space-y-6">
-              <div>
-                <h3 className="text-lg font-medium text-slate-200">📊 Telemetry Activity Engine</h3>
-                <p className="text-sm text-slate-400">Consolidated team data utilization trends inside the platform.</p>
-              </div>
-
-              {/* Total Aggregate Logins Box Grid */}
               <div className="grid grid-cols-4 gap-4">
                 {[
                   { label: 'Weekly Logins', val: totalWeeklyLogins },
@@ -168,11 +145,8 @@ export default function CRMDashboard() {
                 ))}
               </div>
 
-              {/* User-By-User Telemetry Feed */}
               <div className="border border-slate-800 bg-slate-900/20 rounded-xl overflow-hidden mt-6">
-                <div className="p-4 bg-slate-900/50 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
-                  User Seat Activity Tracking Logs
-                </div>
+                <div className="p-4 bg-slate-900/50 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">User Seat Activity Tracking Logs</div>
                 <div className="divide-y divide-slate-800/60 max-h-96 overflow-y-auto">
                   {filteredUsers.map((user) => (
                     <div key={user.user_id} className="p-4 flex justify-between items-center text-sm">
@@ -202,3 +176,21 @@ export default function CRMDashboard() {
                   <div key={user.user_id} className="bg-slate-900/20 border border-slate-800 p-4 rounded-xl flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between items-start">
+                        <h4 className="font-bold text-slate-200 text-base">{user.first_name}</h4>
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
+                          user.user_role === 'Executive Stakeholder' ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20' :
+                          user.user_role === 'POC' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-slate-800 text-slate-400'
+                        }`}>{user.user_role}</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1 font-mono">{user.email}</p>
+                    </div>
+                    <div className="text-xs text-slate-600 mt-4 uppercase font-mono">ID: {user.user_id}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'support' && (
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium text-slate-200">⚠️ Account Friction Monitoring</h3>
