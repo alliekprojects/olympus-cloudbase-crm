@@ -152,7 +152,7 @@ $('#search').addEventListener('input', e => renderList(e.target.value));
 
 (async () => {
   try {
-    const res = await fetch('/api/telemetry?count=100');
+    const res = await fetch('/api/telemetry?count=500');
     if (!res.ok) throw new Error((await res.json().catch(()=>({}))).error || res.status);
     accounts = group(await res.json());
     $('#count').textContent = `${accounts.length} account${accounts.length===1?'':'s'}`;
