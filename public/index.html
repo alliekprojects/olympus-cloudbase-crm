@@ -191,9 +191,15 @@ function assess(a){
   return {score, level, flags, activeRate, avgMonthly, tpu, leadActive};
 }
 
+let dupesDropped = 0;
 function group(rows){
-  const map = new Map();
+  const map = new Map(), seen = new Set();
+  dupesDropped = 0;
   for (const r of rows){
+    // Mockaroo can repeat the same person; keep the first row per account + email
+    const key = `${r.account_ID}|${String(r.email).toLowerCase()}`;
+    if (seen.has(key)) { dupesDropped++; continue; }
+    seen.add(key);
     if (!map.has(r.account_ID)) map.set(r.account_ID, {id:r.account_ID, name:r.company_name, tier:r.account_tier,
       seats:r.contract_seats, start:new Date(r.contract_start_date), end:new Date(r.contract_end_date), users:[]});
     map.get(r.account_ID).users.push(r);
@@ -425,7 +431,7 @@ syncTheme();
     if (!res.ok) throw new Error((await res.json().catch(()=>({}))).error || res.status);
     accounts = group(await res.json());
     const high = accounts.filter(a=>a.health.level==='high').length;
-    $('#count').textContent = `${accounts.length} account${accounts.length===1?'':'s'}${high?` · ${high} high risk`:''}`;
+    $('#count').textContent = `${accounts.length} account${accounts.length===1?'':'s'}${high?` · ${high} high risk`:''}${dupesDropped?` · ${dupesDropped} duplicate rows ignored`:''}`;
     selected = accounts[0]?.id; renderList(); renderDetail();
   } catch (err) {
     $('#count').textContent = 'Could not load';
