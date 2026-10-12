@@ -4,83 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Olympus CloudBase CRM</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<script>
+// Apply saved (or system) theme before first paint
+try{var t=localStorage.getItem('olympus-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}
+</script>
 <style>
 :root{
-  --marble:#eceef0; --paper:#f8f9fa; --aegean:#1c4a73; --aegean-d:#12304c;
-  --bronze:#a2702a; --text:#15212f; --muted:#5d6b7a; --line:#d3d9df;
-  --warn:#b4452c; --ok:#2f7a57;
-  --serif:'Spectral',Georgia,serif; --sans:'Instrument Sans',system-ui,sans-serif;
+  --bg:#f3f3f3; --panel:#fff; --text:#1f1f1f; --muted:#605e5c; --line:#dadada; --hover:#efefef;
+  --accent:#2b579a; --danger:#b3261e; --danger-bg:#fde7e9; --warn:#8a5300; --warn-bg:#fff0c2; --ok:#0f6b0f; --ok-bg:#e1f3df;
+  --c-health:#5b6b7d; --c-engagement:#44798c; --c-support:#8a7650; --c-contract:#667f5e; --c-schedule:#7b6a8c;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{--marble:#0f1a26;--paper:#16253a;--aegean:#7fb0dc;--aegean-d:#a9cbe9;--bronze:#d9a45a;--text:#e6ebf0;--muted:#98a6b5;--line:#2a3b52;--warn:#e8836b;--ok:#6cc59a}
+:root[data-theme=dark]{
+  --bg:#1b1c1e; --panel:#252628; --text:#ececec; --muted:#a3a3a3; --line:#3a3b3e; --hover:#2f3033;
+  --accent:#8ab4f8; --danger:#ff8a80; --danger-bg:#4a1f1d; --warn:#ffcc66; --warn-bg:#4a3a12; --ok:#7fd67f; --ok-bg:#1f3a1f;
+  --c-health:#93a4b8; --c-engagement:#7ab8cc; --c-support:#c9b085; --c-contract:#9fbf94; --c-schedule:#b8a6cc;
 }
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 var(--sans);background:var(--marble);color:var(--text)}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
-.app{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
-aside{border-right:1px solid var(--line);background:var(--paper);padding:24px 0;display:flex;flex-direction:column}
-aside h1{font:600 24px var(--serif);margin:0 24px 4px;color:var(--aegean-d)}
-aside p.sub{margin:0 24px 16px;color:var(--muted);font-size:13px}
-#search{margin:0 24px 12px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--marble);color:var(--text);font:inherit}
-#list{overflow:auto;flex:1}
-.acct{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:12px 24px;cursor:pointer}
-.acct:hover{background:var(--marble)}
-.acct[aria-current=true]{border-left-color:var(--bronze);background:var(--marble)}
-.acct b{display:block;font-weight:600}
-.acct span{font-size:13px;color:var(--muted)}
-main{padding:36px 44px;max-width:1100px}
-header.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
-header.head h2{font:600 34px/1.15 var(--serif);margin:0}
-.tier{color:var(--muted);margin-top:4px}
+body{margin:0;font:14px/1.45 var(--sans);background:var(--bg);color:var(--text)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:320px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;max-height:100vh;position:sticky;top:0}
+.brand{padding:18px 18px 4px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.brand h1{font-size:18px;font-weight:600;margin:0;line-height:1.25}
+.theme{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:4px 8px;font-size:12px;white-space:nowrap}
+.sub{margin:0 18px 10px;color:var(--muted);font-size:12px}
+#search{margin:0 18px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text);font:inherit}
+#list{overflow:auto;flex:1;border-top:1px solid var(--line)}
+.acct{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);padding:10px 18px}
+.acct:hover{background:var(--hover)}
+.acct[aria-current=true]{border-left-color:var(--accent);background:var(--hover)}
+.acct .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.acct b{font-weight:600}
+.acct small{display:block;color:var(--muted)}
+.match{color:var(--accent)!important}
+main{padding:24px 32px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.head h2{font-size:24px;font-weight:600;margin:0}
+.tier{color:var(--muted)}
 .renew{text-align:right}
-.renew strong{font:600 30px var(--serif);color:var(--bronze);display:block;line-height:1}
+.renew strong{font-size:24px;font-weight:600;display:block;line-height:1.1}
 .renew small{color:var(--muted)}
-.term{margin:26px 0 8px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-.term i{display:block;height:100%;background:var(--aegean)}
-.dates{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-.stats{display:flex;gap:44px;flex-wrap:wrap;margin:32px 0;padding:20px 0;border-block:1px solid var(--line)}
-.stats div strong{display:block;font:600 26px var(--serif)}
-.stats div span{font-size:13px;color:var(--muted)}
-.warn{color:var(--warn)}
+.renew.soon strong{color:var(--warn)}
+.tabs{display:flex;gap:2px;margin-top:18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{background:none;border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;padding:9px 16px;color:var(--muted);white-space:nowrap;border-top:3px solid transparent}
+.tab[data-tab=health]{--tc:var(--c-health)} .tab[data-tab=engagement]{--tc:var(--c-engagement)}
+.tab[data-tab=support]{--tc:var(--c-support)} .tab[data-tab=contract]{--tc:var(--c-contract)} .tab[data-tab=schedule]{--tc:var(--c-schedule)}
+.tab:hover{background:var(--hover)}
+.tab[aria-selected=true]{color:var(--text);font-weight:600;background:color-mix(in srgb,var(--tc) 14%,var(--panel));border-top-color:var(--tc);border-color:var(--line);border-top-color:var(--tc)}
+.panel{--tc:var(--c-health);background:color-mix(in srgb,var(--tc) 7%,var(--panel));border:1px solid var(--line);border-top:0;padding:20px;border-radius:0 0 4px 4px}
+.panel[data-p=engagement]{--tc:var(--c-engagement)} .panel[data-p=support]{--tc:var(--c-support)}
+.panel[data-p=contract]{--tc:var(--c-contract)} .panel[data-p=schedule]{--tc:var(--c-schedule)}
+.stats{display:flex;gap:36px;flex-wrap:wrap;margin-bottom:18px}
+.stats strong{display:block;font-size:22px;font-weight:600}
+.stats span{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.warn{color:var(--danger);font-weight:600}
+.wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 table{width:100%;border-collapse:collapse}
-th{font-weight:500;font-size:13px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
-td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;font-size:12px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--tc) 10%,var(--panel));white-space:nowrap}
+th button{background:none;border:0;padding:0;font-weight:inherit;color:inherit}
+th button:hover{color:var(--text)}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
 th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
 .who small{display:block;color:var(--muted)}
-.role{font-size:13px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;white-space:nowrap}
-.role.poc{border-color:var(--bronze);color:var(--bronze)}
-.wrap{overflow-x:auto}
-.msg{padding:48px;color:var(--muted)}
-.msg code{background:var(--paper);padding:1px 6px;border-radius:3px}
-
-.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-top:26px}
-.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;margin-bottom:-1px;cursor:pointer;color:var(--muted);font-weight:500}
-.tab:hover{color:var(--text)}
-.tab[aria-selected=true]{color:var(--aegean-d);border-bottom-color:var(--bronze)}
-.hit td{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
-.match{display:block;font-size:12px;color:var(--bronze)}
-.bar{display:inline-block;height:8px;background:var(--aegean);border-radius:2px;vertical-align:middle;min-width:2px}
-.facts{display:grid;grid-template-columns:max-content 1fr;gap:10px 40px;margin:28px 0}
-.facts dt{color:var(--muted)} .facts dd{margin:0;font-weight:500}
-.docs{border:1px dashed var(--line);border-radius:4px;padding:20px;color:var(--muted)}
-aside h1{line-height:1.15}
-.stats{margin-top:28px}
-@media(max-width:820px){
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}
+.pill.risk,.pill.high{background:var(--danger-bg);color:var(--danger);border-color:var(--danger);font-weight:600}
+.pill.watch,.pill.medium{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.pill.ok,.pill.low{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.hit td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--tc);border-color:var(--tc);color:var(--panel);font-weight:600}
+.muted{color:var(--muted)}
+.bar{display:inline-block;height:8px;background:var(--tc);border-radius:2px;vertical-align:middle;min-width:2px}
+.term{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}
+.term i{display:block;height:100%;background:var(--tc)}
+.dates{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:8px 36px;margin:18px 0}
+.facts dt{color:var(--muted)} .facts dd{margin:0;font-weight:600}
+.docs{border:1px dashed var(--line);border-radius:4px;padding:16px;color:var(--muted);background:var(--panel)}
+.flags{margin:0;padding-left:18px} .flags li{margin:3px 0}
+.alert{border-left:4px solid var(--danger);background:var(--danger-bg);padding:10px 14px;border-radius:4px;margin-bottom:16px}
+.alert.amber{border-left-color:var(--warn);background:var(--warn-bg)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task.done .t{text-decoration:line-through;color:var(--muted)}
+.task input{margin-top:4px}
+.t small{display:block;color:var(--muted)}
+.calbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calbar h3{margin:0 auto 0 4px;font-size:16px}
+.calbar button{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:4px 10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--panel)}
+.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:84px;padding:3px}
+.cal .dow{min-height:0;font-size:12px;color:var(--muted);font-weight:600;padding:5px 6px;background:color-mix(in srgb,var(--tc) 10%,var(--panel))}
+.cal .out{background:var(--bg);color:var(--muted)}
+.cal .today .d{background:var(--accent);color:var(--panel);border-radius:10px;padding:0 6px}
+.cal .d{font-size:12px;display:inline-block;margin-bottom:2px}
+.ev{display:block;font-size:11px;line-height:1.3;padding:1px 4px;margin-top:2px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--tc) 22%,var(--panel));border-left:3px solid var(--tc)}
+.ev.qbr{background:color-mix(in srgb,var(--tc) 45%,var(--panel));font-weight:600}
+.ev.renewal{background:var(--danger-bg);color:var(--danger);border-color:var(--danger);font-weight:600}
+.ev.alert,.ev.touch,.ev.train{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.msg{padding:40px;color:var(--muted)}
+.msg code{background:var(--panel);padding:1px 6px;border-radius:3px}
+@media(max-width:860px){
   .app{grid-template-columns:1fr}
-  aside{border-right:0;border-bottom:1px solid var(--line);max-height:42vh}
-  main{padding:24px 18px}
+  aside{position:static;max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:16px}
   .renew{text-align:left}
+  .cal>div{min-height:60px}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside>
-    <h1>Olympus CloudBase CRM</h1>
+    <div class="brand"><h1>Olympus CloudBase CRM</h1><button class="theme" id="theme" type="button"></button></div>
     <p class="sub" id="count">Loading accounts…</p>
     <input id="search" type="search" placeholder="Search accounts or users" aria-label="Search accounts or users">
     <div id="list"></div>
@@ -88,65 +131,189 @@ aside h1{line-height:1.15}
   <main id="detail"><div class="msg">Loading telemetry…</div></main>
 </div>
 <script>
+/* ---------- Health & risk parameters (tune these) ---------- */
+const CFG = {
+  userMonthlyMin: 8,        // below this many logins/month a user is flagged
+  ticketHigh: 3,            // tickets per user that mark them "watch"
+  targetMonthly: 20,        // ideal average monthly logins per user
+  ticketsPerUserCap: 2,     // tickets/user at which ticket score hits zero
+  weights: {active:40, depth:35, tickets:15, champion:10},
+  highBelow: 50, mediumBelow: 70,   // health score thresholds
+  minActiveRate: 0.5,       // share of users with a login this week; below = high risk
+  renewalMonths: 4,         // renewal alert window
+  highTouchDays: 14,        // check-in cadence for high-risk accounts
+  trainingWithinDays: 7     // schedule training within this many days of a high flag
+};
+const DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => Number(n).toLocaleString();
-const date = d => d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
-let accounts = [], selected = null, tab = 'engagement', query = '';
+const fmtDate = d => d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays = (d,n) => { const r = new Date(d); r.setDate(r.getDate()+n); return r; };
+const addMonths = (d,n) => { const r = new Date(d.getFullYear(), d.getMonth()+n, 1);
+  r.setDate(Math.min(d.getDate(), new Date(r.getFullYear(), r.getMonth()+1, 0).getDate())); return r; };
+const weekday = d => { const r = new Date(d), w = r.getDay(); if (w===6) r.setDate(r.getDate()+2); if (w===0) r.setDate(r.getDate()+1); return r; };
+const avg = (arr, f) => arr.length ? arr.reduce((s,x)=>s+f(x),0)/arr.length : 0;
 
-// API returns one row per user with account fields repeated; group into accounts.
+let accounts = [], selected = null, tab = 'health', query = '';
+let sortKey = 'annual_app_logins', sortDir = -1, roleFilter = new Set();
+let calMonth = new Date(today().getFullYear(), today().getMonth(), 1);
+
+/* ---------- Data ---------- */
+function userStatus(u){
+  if (u.weekly_app_logins===0 && u.monthly_app_logins < CFG.userMonthlyMin) return 'risk';
+  if (u.weekly_app_logins===0 || u.monthly_app_logins < CFG.userMonthlyMin || u.support_tickets_opened >= CFG.ticketHigh) return 'watch';
+  return 'ok';
+}
+const STATUS = {risk:'At risk', watch:'Watch', ok:'Healthy'};
+
+function assess(a){
+  const n = a.users.length, w = CFG.weights;
+  const activeRate = n ? a.users.filter(u=>u.weekly_app_logins>0).length / n : 0;
+  const avgMonthly = avg(a.users, u=>u.monthly_app_logins);
+  const tpu = n ? a.tickets / n : 0;
+  const leads = a.users.filter(u=>u.user_role!=='End User');
+  const leadActive = leads.length ? leads.filter(u=>u.weekly_app_logins>0).length / leads.length : 1;
+  const score = Math.round(
+    w.active*activeRate + w.depth*Math.min(1, avgMonthly/CFG.targetMonthly) +
+    w.tickets*(1-Math.min(1, tpu/CFG.ticketsPerUserCap)) + w.champion*leadActive);
+  const flags = [];
+  if (activeRate < CFG.minActiveRate) flags.push(`Only ${Math.round(activeRate*100)}% of users logged in this week (minimum ${CFG.minActiveRate*100}%).`);
+  if (leads.length && leadActive===0) flags.push('No POC or executive stakeholder has logged in this week.');
+  if (avgMonthly < CFG.userMonthlyMin) flags.push(`Average ${avgMonthly.toFixed(1)} logins/month per user is below ${CFG.userMonthlyMin}.`);
+  const atRisk = a.users.filter(u=>userStatus(u)==='risk').length;
+  if (atRisk) flags.push(`${atRisk} user${atRisk>1?'s':''} inactive this week with low monthly usage.`);
+  if (tpu >= CFG.ticketsPerUserCap) flags.push(`High ticket volume: ${tpu.toFixed(1)} per user.`);
+  let level = score < CFG.highBelow ? 'high' : score < CFG.mediumBelow ? 'medium' : 'low';
+  if (activeRate < CFG.minActiveRate || (leads.length && leadActive===0)) level = 'high';
+  return {score, level, flags, activeRate, avgMonthly, tpu, leadActive};
+}
+
 function group(rows){
   const map = new Map();
   for (const r of rows){
-    if (!map.has(r.account_ID)){
-      map.set(r.account_ID, {
-        id:r.account_ID, name:r.company_name, tier:r.account_tier, seats:r.contract_seats,
-        start:new Date(r.contract_start_date), end:new Date(r.contract_end_date), users:[]
-      });
-    }
+    if (!map.has(r.account_ID)) map.set(r.account_ID, {id:r.account_ID, name:r.company_name, tier:r.account_tier,
+      seats:r.contract_seats, start:new Date(r.contract_start_date), end:new Date(r.contract_end_date), users:[]});
     map.get(r.account_ID).users.push(r);
   }
-  return [...map.values()].map(a => ({
-    ...a,
-    annual:  a.users.reduce((s,u)=>s+u.annual_app_logins,0),
-    tickets: a.users.reduce((s,u)=>s+u.support_tickets_opened,0),
-    dormant: a.users.filter(u=>u.weekly_app_logins===0).length
-  }));
+  return [...map.values()].map(a => {
+    a.annual = a.users.reduce((s,u)=>s+u.annual_app_logins,0);
+    a.tickets = a.users.reduce((s,u)=>s+u.support_tickets_opened,0);
+    a.dormant = a.users.filter(u=>u.weekly_app_logins===0).length;
+    a.health = assess(a);
+    a.alertDate = addMonths(a.end, -CFG.renewalMonths);
+    a.days = Math.ceil((a.end - today()) / DAY);
+    a.renewalSoon = a.days > 0 && today() >= a.alertDate;
+    return a;
+  });
 }
 
+/* ---------- Schedule: events and tasks ---------- */
+function eventsFor(a){
+  const ev = [], t = today(), push = (date, kind, label) => ev.push({date, kind, label});
+  for (let i=1; ; i++){
+    const d = weekday(addMonths(a.start, i));
+    if (d > a.end) break;
+    push(d, 'sync', 'Monthly sync');
+    if (i % 3 === 0) push(weekday(addDays(addMonths(a.start, i), 7)), 'qbr', 'Quarterly review');
+  }
+  push(a.alertDate, 'alert', 'Renewal alert (4 mo)');
+  push(a.end, 'renewal', 'Contract renewal');
+  if (a.health.level === 'high'){
+    const stop = addDays(t, 90) < a.end ? addDays(t, 90) : a.end;
+    for (let d = weekday(t); d <= stop; d = addDays(d, CFG.highTouchDays)) push(d, 'touch', 'High-touch check-in');
+    push(weekday(addDays(t, CFG.trainingWithinDays)), 'train', 'User training');
+  }
+  return ev;
+}
+
+function tasksFor(a){
+  const t = today(), out = [];
+  if (a.days > 0) out.push({id:`${a.id}:renewal`, title:`Start renewal planning for ${a.name}`,
+    due:a.alertDate, note:`Contract ends ${fmtDate(a.end)} (${a.days} days). Alert window opens ${CFG.renewalMonths} months out.`, hot:a.renewalSoon});
+  if (a.health.level === 'high'){
+    out.push({id:`${a.id}:outreach`, title:'Engagement outreach to inactive users', due:t, hot:true,
+      note:`Account risk is high (score ${a.health.score}). Contact users with no logins this week.`});
+    out.push({id:`${a.id}:training`, title:'Schedule user training session', due:addDays(t, CFG.trainingWithinDays), hot:true,
+      note:`Then move to check-ins every ${CFG.highTouchDays} days until risk drops below high.`});
+  }
+  return out;
+}
+
+let done = {};
+try { done = JSON.parse(localStorage.getItem('olympus-done') || '{}'); } catch(e) {}
+const saveDone = () => { try { localStorage.setItem('olympus-done', JSON.stringify(done)); } catch(e) {} };
+
+/* ---------- Sidebar ---------- */
 const userHit = (u,q) => q && (u.first_name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
 
 function renderList(){
   const q = query.trim().toLowerCase();
-  const items = accounts.map(a => ({a, hits: a.users.filter(u => userHit(u,q))}))
+  const items = accounts.map(a => ({a, hits:a.users.filter(u=>userHit(u,q))}))
     .filter(({a,hits}) => !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || hits.length);
   $('#list').innerHTML = items.map(({a,hits}) => `
     <button class="acct" data-id="${esc(a.id)}" aria-current="${a.id===selected}">
-      <b>${esc(a.name)}</b><span>${esc(a.tier)} · ${a.users.length} users</span>
-      ${hits.length ? `<span class="match">${esc(hits.slice(0,3).map(u=>u.first_name).join(', '))}${hits.length>3?` +${hits.length-3} more`:''}</span>` : ''}
+      <span class="row"><b>${esc(a.name)}</b><span class="pill ${a.health.level}">${a.health.level==='high'?'High risk':a.health.level==='medium'?'Medium':'Healthy'}</span></span>
+      <small>${esc(a.tier)} · ${a.users.length} users${a.renewalSoon?` · renews in ${a.days}d`:''}</small>
+      ${hits.length?`<small class="match">${esc(hits.slice(0,3).map(u=>u.first_name).join(', '))}${hits.length>3?` +${hits.length-3} more`:''}</small>`:''}
     </button>`).join('') || '<div class="msg">No accounts or users match.</div>';
+}
+
+/* ---------- Tabs ---------- */
+function healthTab(a){
+  const h = a.health, hi = h.level==='high';
+  const row = (label, ideal, actual, bad) => `<tr><td>${label}</td><td class="n">${ideal}</td><td class="n ${bad?'warn':''}">${actual}</td></tr>`;
+  return `
+    ${hi?`<div class="alert"><b>High risk: outreach tasks created.</b> See the Schedule tab for the outreach task, training session and ${CFG.highTouchDays}-day check-ins.</div>`:''}
+    ${a.renewalSoon?`<div class="alert amber"><b>Renewal in ${a.days} days.</b> Renewal planning is due (Schedule tab).</div>`:''}
+    <div class="stats">
+      <div><strong>${h.score}</strong><span>health score (0–100)</span></div>
+      <div><span class="pill ${h.level}" style="font-size:14px">${h.level==='high'?'High risk':h.level==='medium'?'Medium risk':'Low risk'}</span><span style="display:block;margin-top:6px">churn risk</span></div>
+    </div>
+    <div class="card"><h3>${h.flags.length?'Risk flags':'No risk flags'}</h3>
+      ${h.flags.length?`<ul class="flags">${h.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'<span class="muted">Engagement is within the ideal ranges below.</span>'}</div>
+    <div class="wrap"><table><thead><tr><th>Measure</th><th class="n">Ideal</th><th class="n">Actual</th></tr></thead><tbody>
+      ${row('Users logged in this week', `${CFG.minActiveRate*100}%+`, `${Math.round(h.activeRate*100)}%`, h.activeRate<CFG.minActiveRate)}
+      ${row('Avg monthly logins per user', `${CFG.targetMonthly}+`, h.avgMonthly.toFixed(1), h.avgMonthly<CFG.userMonthlyMin)}
+      ${row('Tickets per user', `under ${CFG.ticketsPerUserCap}`, h.tpu.toFixed(1), h.tpu>=CFG.ticketsPerUserCap)}
+      ${row('POC / stakeholders active this week', '100%', `${Math.round(h.leadActive*100)}%`, h.leadActive===0)}
+    </tbody></table></div>
+    <p class="muted">Score: ${Object.entries(CFG.weights).map(([k,v])=>`${k} ${v}`).join(', ')}. High risk below ${CFG.highBelow}, medium below ${CFG.mediumBelow}. Edit <code>CFG</code> in index.html to tune.</p>`;
 }
 
 function engagementTab(a){
   const q = query.trim().toLowerCase();
-  const avg = a.users.length ? Math.round(a.annual / a.users.length) : 0;
+  const roles = [...new Set(a.users.map(u=>u.user_role))];
+  let users = a.users.filter(u => !roleFilter.size || roleFilter.has(u.user_role));
+  users = [...users].sort((x,y) => {
+    const A = x[sortKey], B = y[sortKey];
+    return (typeof A==='string' ? A.localeCompare(B) : A-B) * sortDir;
+  });
+  const total = users.reduce((s,u)=>s+u.annual_app_logins,0);
+  const th = (key,label,num) => `<th class="${num?'n':''}" aria-sort="${sortKey===key?(sortDir>0?'ascending':'descending'):'none'}">
+    <button data-sort="${key}">${label}${sortKey===key?(sortDir>0?' ▲':' ▼'):''}</button></th>`;
   return `
+    <div class="chips"><span class="muted">Show roles:</span>
+      ${roles.map(r=>`<button class="chip" data-role="${esc(r)}" aria-pressed="${roleFilter.has(r)}">${esc(r)}</button>`).join('')}
+      ${roleFilter.size?'<button class="chip" data-role="">Clear</button>':''}
+      <span class="muted">Showing ${users.length} of ${a.users.length} users</span></div>
     <div class="stats">
-      <div><strong>${fmt(a.annual)}</strong><span>annual logins</span></div>
-      <div><strong>${fmt(avg)}</strong><span>average per user</span></div>
-      <div><strong class="${a.dormant?'warn':''}">${a.dormant}</strong><span>no logins this week</span></div>
+      <div><strong>${fmt(total)}</strong><span>annual logins</span></div>
+      <div><strong>${fmt(Math.round(users.length?total/users.length:0))}</strong><span>average per user</span></div>
+      <div><strong class="${users.some(u=>u.weekly_app_logins===0)?'warn':''}">${users.filter(u=>u.weekly_app_logins===0).length}</strong><span>no logins this week</span></div>
     </div>
-    <div class="wrap"><table>
-      <thead><tr><th>User</th><th>Role</th><th class="n">Week</th><th class="n">Month</th><th class="n">Quarter</th><th class="n">Year</th></tr></thead>
-      <tbody>${[...a.users].sort((x,y)=>y.annual_app_logins-x.annual_app_logins).map(u => `
+    <div class="wrap"><table><thead><tr>
+      ${th('first_name','User')}${th('user_role','Role')}${th('weekly_app_logins','Week',1)}${th('monthly_app_logins','Month',1)}
+      ${th('quarterly_app_logins','Quarter',1)}${th('annual_app_logins','Year',1)}<th>Status</th></tr></thead>
+      <tbody>${users.map(u=>{const s=userStatus(u);return `
         <tr class="${userHit(u,q)?'hit':''}">
           <td class="who">${esc(u.first_name)}<small>${esc(u.email)}</small></td>
-          <td><span class="role ${u.user_role==='POC'?'poc':''}">${esc(u.user_role)}</span></td>
+          <td>${esc(u.user_role)}</td>
           <td class="n ${u.weekly_app_logins===0?'warn':''}">${u.weekly_app_logins}</td>
-          <td class="n">${u.monthly_app_logins}</td>
-          <td class="n">${u.quarterly_app_logins}</td>
-          <td class="n">${fmt(u.annual_app_logins)}</td>
-        </tr>`).join('')}</tbody>
+          <td class="n">${u.monthly_app_logins}</td><td class="n">${u.quarterly_app_logins}</td><td class="n">${fmt(u.annual_app_logins)}</td>
+          <td><span class="pill ${s}">${STATUS[s]}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No users in the selected roles.</td></tr>'}</tbody>
     </table></div>`;
 }
 
@@ -158,72 +325,101 @@ function supportTab(a){
     <div class="stats">
       <div><strong>${a.tickets}</strong><span>tickets opened</span></div>
       <div><strong>${withTix}</strong><span>users who opened tickets</span></div>
-      <div><strong>${a.users.length - withTix}</strong><span>users with none</span></div>
+      <div><strong>${a.users.length-withTix}</strong><span>users with none</span></div>
     </div>
-    <div class="wrap"><table>
-      <thead><tr><th>User</th><th>Role</th><th>Tickets</th><th class="n">Count</th></tr></thead>
-      <tbody>${[...a.users].sort((x,y)=>y.support_tickets_opened-x.support_tickets_opened).map(u => `
+    <div class="wrap"><table><thead><tr><th>User</th><th>Role</th><th>Tickets</th><th class="n">Count</th></tr></thead>
+      <tbody>${[...a.users].sort((x,y)=>y.support_tickets_opened-x.support_tickets_opened).map(u=>`
         <tr class="${userHit(u,q)?'hit':''}">
-          <td class="who">${esc(u.first_name)}<small>${esc(u.email)}</small></td>
-          <td><span class="role ${u.user_role==='POC'?'poc':''}">${esc(u.user_role)}</span></td>
+          <td class="who">${esc(u.first_name)}<small>${esc(u.email)}</small></td><td>${esc(u.user_role)}</td>
           <td><span class="bar" style="width:${u.support_tickets_opened/max*160}px"></span></td>
-          <td class="n">${u.support_tickets_opened}</td>
-        </tr>`).join('')}</tbody>
+          <td class="n ${u.support_tickets_opened>=CFG.ticketHigh?'warn':''}">${u.support_tickets_opened}</td></tr>`).join('')}</tbody>
     </table></div>`;
 }
 
 function contractTab(a){
-  const now = new Date(), total = a.end - a.start;
-  const pct = Math.min(100, Math.max(0, (now - a.start) / total * 100));
-  const months = Math.round(total / (864e5 * 30.44));
+  const total = a.end - a.start, pct = Math.min(100, Math.max(0, (new Date() - a.start) / total * 100));
   return `
-    <div class="term" role="img" aria-label="${Math.round(pct)}% of contract term elapsed"><i style="width:${pct}%"></i></div>
-    <div class="dates"><span>${date(a.start)}</span><span>${date(a.end)}</span></div>
+    <div class="term" role="img" aria-label="${Math.round(pct)}% of term elapsed"><i style="width:${pct}%"></i></div>
+    <div class="dates"><span>${fmtDate(a.start)}</span><span>${fmtDate(a.end)}</span></div>
     <dl class="facts">
-      <dt>Account ID</dt><dd>${esc(a.id)}</dd>
-      <dt>Tier</dt><dd>${esc(a.tier)}</dd>
-      <dt>Contracted seats</dt><dd>${fmt(a.seats)}</dd>
-      <dt>Users on record</dt><dd>${a.users.length}</dd>
-      <dt>Term length</dt><dd>${months} months</dd>
-      <dt>Term elapsed</dt><dd>${Math.round(pct)}%</dd>
+      <dt>Account ID</dt><dd>${esc(a.id)}</dd><dt>Tier</dt><dd>${esc(a.tier)}</dd>
+      <dt>Contracted seats</dt><dd>${fmt(a.seats)}</dd><dt>Users on record</dt><dd>${a.users.length}</dd>
+      <dt>Term length</dt><dd>${Math.round(total/(DAY*30.44))} months</dd><dt>Term elapsed</dt><dd>${Math.round(pct)}%</dd>
+      <dt>Renewal alert date</dt><dd>${fmtDate(a.alertDate)}</dd>
     </dl>
     <div class="docs">Contract documents aren't connected yet.</div>`;
 }
 
-const TABS = {engagement:['Engagement',engagementTab], support:['Support tickets',supportTab], contract:['Contract',contractTab]};
+function scheduleTab(a){
+  const events = eventsFor(a), byDay = {};
+  events.forEach(e => (byDay[dkey(e.date)] ||= []).push(e));
+  const first = new Date(calMonth), gridStart = addDays(first, -first.getDay()), t = dkey(today());
+  const cells = Array.from({length:42}, (_,i) => { const d = addDays(gridStart,i);
+    return `<div class="${d.getMonth()!==first.getMonth()?'out':''} ${dkey(d)===t?'today':''}"><span class="d">${d.getDate()}</span>
+      ${(byDay[dkey(d)]||[]).map(e=>`<span class="ev ${e.kind}" title="${esc(e.label)}">${esc(e.label)}</span>`).join('')}</div>`; }).join('');
+  const tasks = tasksFor(a);
+  const upcoming = events.filter(e=>e.date>=today() && e.kind!=='alert').sort((x,y)=>x.date-y.date).slice(0,5);
+  return `
+    <div class="card"><h3>Tasks and alerts</h3>
+      ${tasks.map(k=>`<label class="task ${done[k.id]?'done':''}"><input type="checkbox" data-task="${esc(k.id)}" ${done[k.id]?'checked':''}>
+        <span class="t"><span class="${k.hot&&!done[k.id]?'warn':''}">${esc(k.title)}</span>
+        <small>${k.due<=today()?'Due now':'Due '+fmtDate(k.due)} · ${esc(k.note)}</small></span></label>`).join('')
+        || '<span class="muted">No open tasks.</span>'}</div>
+    <div class="card"><h3>Next up</h3>${upcoming.map(e=>`<div>${fmtDate(e.date)} · ${esc(e.label)}</div>`).join('')||'<span class="muted">Nothing scheduled.</span>'}</div>
+    <div class="calbar"><button data-cal="-1" aria-label="Previous month">‹</button><button data-cal="1" aria-label="Next month">›</button>
+      <h3>${calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><button data-cal="0">Today</button></div>
+    <div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>`;
+}
+
+const TABS = {health:['Health',healthTab], engagement:['Engagement',engagementTab], support:['Support tickets',supportTab],
+  contract:['Contract',contractTab], schedule:['Schedule',scheduleTab]};
 
 function renderDetail(){
-  const a = accounts.find(x => x.id === selected);
-  if (!a) return;
-  const days = Math.ceil((a.end - new Date()) / 864e5);
+  const a = accounts.find(x => x.id === selected); if (!a) return;
   $('#detail').innerHTML = `
     <header class="head">
       <div><h2>${esc(a.name)}</h2><div class="tier">${esc(a.tier)} · ${esc(a.id)}</div></div>
-      <div class="renew"><strong>${days > 0 ? fmt(days) : 'Expired'}</strong><small>${days > 0 ? 'days until renewal' : 'contract ended'}</small></div>
+      <div class="renew ${a.renewalSoon?'soon':''}"><strong>${a.days>0?fmt(a.days):'Expired'}</strong><small>${a.days>0?'days until renewal':'contract ended'}</small></div>
     </header>
-    <div class="tabs" role="tablist">${Object.entries(TABS).map(([k,[label]]) =>
-      `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}">${label}</button>`).join('')}</div>
-    <div role="tabpanel">${TABS[tab][1](a)}</div>`;
+    <div class="tabs" role="tablist">${Object.entries(TABS).map(([k,[l]])=>
+      `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>
+    <div class="panel" data-p="${tab}" role="tabpanel">${TABS[tab][1](a)}</div>`;
 }
 
-$('#list').addEventListener('click', e => {
-  const b = e.target.closest('.acct'); if (!b) return;
-  selected = b.dataset.id; renderList(); renderDetail();
-});
+/* ---------- Events ---------- */
+$('#list').addEventListener('click', e => { const b = e.target.closest('.acct'); if (!b) return;
+  selected = b.dataset.id; renderList(); renderDetail(); });
 $('#detail').addEventListener('click', e => {
-  const t = e.target.closest('.tab'); if (!t) return;
-  tab = t.dataset.tab; renderDetail();
+  const t = e.target.closest('[data-tab],[data-sort],[data-role],[data-cal]'); if (!t) return;
+  if (t.dataset.tab) tab = t.dataset.tab;
+  if (t.dataset.sort){ if (sortKey===t.dataset.sort) sortDir*=-1; else { sortKey=t.dataset.sort; sortDir = sortKey==='first_name'||sortKey==='user_role' ? 1 : -1; } }
+  if ('role' in t.dataset){ const r = t.dataset.role; if (!r) roleFilter.clear(); else roleFilter.has(r) ? roleFilter.delete(r) : roleFilter.add(r); }
+  if (t.dataset.cal !== undefined){ const n = +t.dataset.cal;
+    calMonth = n===0 ? new Date(today().getFullYear(), today().getMonth(), 1) : new Date(calMonth.getFullYear(), calMonth.getMonth()+n, 1); }
+  renderDetail();
 });
+$('#detail').addEventListener('change', e => { const id = e.target.dataset.task; if (!id) return;
+  done[id] = e.target.checked; saveDone(); renderDetail(); });
 $('#search').addEventListener('input', e => { query = e.target.value; renderList(); renderDetail(); });
+
+const themeBtn = $('#theme');
+const syncTheme = () => themeBtn.textContent = document.documentElement.dataset.theme==='dark' ? 'Day mode' : 'Night mode';
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme==='dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('olympus-theme', next); } catch(e) {}
+  syncTheme();
+});
+syncTheme();
 
 (async () => {
   try {
     const res = await fetch('/api/telemetry?count=500');
     if (!res.ok) throw new Error((await res.json().catch(()=>({}))).error || res.status);
     accounts = group(await res.json());
-    $('#count').textContent = `${accounts.length} account${accounts.length===1?'':'s'}`;
-    selected = accounts[0]?.id;
-    renderList(); renderDetail();
+    const high = accounts.filter(a=>a.health.level==='high').length;
+    $('#count').textContent = `${accounts.length} account${accounts.length===1?'':'s'}${high?` · ${high} high risk`:''}`;
+    selected = accounts[0]?.id; renderList(); renderDetail();
   } catch (err) {
     $('#count').textContent = 'Could not load';
     $('#detail').innerHTML = `<div class="msg">Telemetry failed to load (${esc(err.message)}). Run the app with <code>vercel dev</code> and check that <code>MOCKAROO_API_KEY</code> is set.</div>`;
