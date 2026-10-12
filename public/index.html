@@ -320,19 +320,26 @@ function engagementTab(a){
 function supportTab(a){
   const q = query.trim().toLowerCase();
   const max = Math.max(1, ...a.users.map(u=>u.support_tickets_opened));
-  const withTix = a.users.filter(u=>u.support_tickets_opened>0).length;
+  const roles = [...new Set(a.users.map(u=>u.user_role))];
+  const users = a.users.filter(u => !roleFilter.size || roleFilter.has(u.user_role));
+  const tickets = users.reduce((s,u)=>s+u.support_tickets_opened,0);
+  const withTix = users.filter(u=>u.support_tickets_opened>0).length;
   return `
+    <div class="chips"><span class="muted">Show roles:</span>
+      ${roles.map(r=>`<button class="chip" data-role="${esc(r)}" aria-pressed="${roleFilter.has(r)}">${esc(r)}</button>`).join('')}
+      ${roleFilter.size?'<button class="chip" data-role="">Clear</button>':''}
+      <span class="muted">Showing ${users.length} of ${a.users.length} users</span></div>
     <div class="stats">
-      <div><strong>${a.tickets}</strong><span>tickets opened</span></div>
+      <div><strong>${tickets}</strong><span>tickets opened</span></div>
       <div><strong>${withTix}</strong><span>users who opened tickets</span></div>
-      <div><strong>${a.users.length-withTix}</strong><span>users with none</span></div>
+      <div><strong>${users.length-withTix}</strong><span>users with none</span></div>
     </div>
     <div class="wrap"><table><thead><tr><th>User</th><th>Role</th><th>Tickets</th><th class="n">Count</th></tr></thead>
-      <tbody>${[...a.users].sort((x,y)=>y.support_tickets_opened-x.support_tickets_opened).map(u=>`
+      <tbody>${[...users].sort((x,y)=>y.support_tickets_opened-x.support_tickets_opened).map(u=>`
         <tr class="${userHit(u,q)?'hit':''}">
           <td class="who">${esc(u.first_name)}<small>${esc(u.email)}</small></td><td>${esc(u.user_role)}</td>
           <td><span class="bar" style="width:${u.support_tickets_opened/max*160}px"></span></td>
-          <td class="n ${u.support_tickets_opened>=CFG.ticketHigh?'warn':''}">${u.support_tickets_opened}</td></tr>`).join('')}</tbody>
+          <td class="n ${u.support_tickets_opened>=CFG.ticketHigh?'warn':''}">${u.support_tickets_opened}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No users in the selected roles.</td></tr>'}</tbody>
     </table></div>`;
 }
 
