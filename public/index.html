@@ -8,6 +8,8 @@
 // Apply saved (or system) theme before first paint
 try{var t=localStorage.getItem('olympus-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}
 </script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <style>
 :root{
   --bg:#f3f3f3; --panel:#fff; --text:#1f1f1f; --muted:#605e5c; --line:#dadada; --hover:#efefef;
@@ -108,6 +110,9 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
 .ev.qbr{background:color-mix(in srgb,var(--tc) 45%,var(--panel));font-weight:600}
 .ev.renewal{background:var(--danger-bg);color:var(--danger);border-color:var(--danger);font-weight:600}
 .ev.alert,.ev.touch,.ev.train{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.md{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 24px 20px;line-height:1.6}
+.md h1{font-size:20px;margin:18px 0 10px} .md h2{font-size:16px;margin:18px 0 6px} .md h3{font-size:14px;margin:14px 0 4px}
+.md p,.md li{margin:6px 0} .md hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .msg{padding:40px;color:var(--muted)}
 .msg code{background:var(--panel);padding:1px 6px;border-radius:3px}
 @media(max-width:860px){
@@ -357,7 +362,38 @@ function contractTab(a){
       <dt>Term length</dt><dd>${Math.round(total/(DAY*30.44))} months</dd><dt>Term elapsed</dt><dd>${Math.round(pct)}%</dd>
       <dt>Renewal alert date</dt><dd>${fmtDate(a.alertDate)}</dd>
     </dl>
-    <div class="docs">Contract documents aren't connected yet.</div>`;
+    <div id="contract-doc"><div class="docs">Loading contract…</div></div>`;
+}
+
+const contractCache = {};
+async function loadContractDoc(a){
+  const box = () => (selected===a.id && tab==='contract') ? $('#contract-doc') : null;
+  try {
+    if (!contractCache[a.id]) {
+      const qs = new URLSearchParams({account_id:a.id, company:a.name, tier:a.tier, seats:a.seats, start:dkey(a.start), end:dkey(a.end)});
+      const res = await fetch('/api/contracts?' + qs);
+      const data = await res.json().catch(()=>({}));
+      if (!res.ok) throw new Error(data.error || res.status);
+      contractCache[a.id] = data;
+    }
+    const c = contractCache[a.id], f = c.fields, el = box(); if (!el) return;
+    const money = n => typeof n==='number' ? '$'+n.toLocaleString() : '—';
+    const html = window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(c.markdown)) : `<pre>${esc(c.markdown)}</pre>`;
+    el.innerHTML = `
+      ${c.missing.length?`<div class="alert amber"><b>${c.missing.length} contract field${c.missing.length>1?'s':''} not filled in:</b> ${c.missing.map(esc).join(', ')}</div>`:''}
+      <dl class="facts">
+        <dt>Payment cadence</dt><dd>${esc(f.payment_cadence ?? '—')}</dd>
+        <dt>Annual contract value</dt><dd>${money(f.annual_contract_value)}${c.derived.includes('annual_contract_value')?' <span class="muted">(calculated)</span>':''}</dd>
+        <dt>Seat price / year</dt><dd>${money(f.base_seat_price_per_year)}</dd>
+        <dt>Upfront discount</dt><dd>${esc(f.upfront_discount_percentage ?? '—')}%</dd>
+        <dt>Custom engineering fee</dt><dd>${money(f.custom_engineering_fee)}</dd>
+        <dt>SLA response</dt><dd>${esc(f.custom_sla_response_hours ?? '—')} hours</dd>
+        <dt>Jurisdiction</dt><dd>${esc(f.governing_jurisdiction ?? '—')}</dd>
+      </dl>
+      <div class="md">${html}</div>`;
+  } catch (err) {
+    const el = box(); if (el) el.innerHTML = `<div class="docs">Contract couldn't be loaded (${esc(err.message)}).</div>`;
+  }
 }
 
 function scheduleTab(a){
@@ -394,6 +430,7 @@ function renderDetail(){
     <div class="tabs" role="tablist">${Object.entries(TABS).map(([k,[l]])=>
       `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>
     <div class="panel" data-p="${tab}" role="tabpanel">${TABS[tab][1](a)}</div>`;
+  if (tab === 'contract') loadContractDoc(a);
 }
 
 /* ---------- Events ---------- */
