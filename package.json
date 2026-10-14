@@ -1,0 +1,22 @@
+{
+  "name": "olympus-cloudbase-crm",
+  "version": "1.0.0",
+  "description": "Olympus CloudBase CRM",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alliekprojects/olympus-cloudbase-crm.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/alliekprojects/olympus-cloudbase-crm/issues"
+  },
+  "homepage": "https://github.com/alliekprojects/olympus-cloudbase-crm#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
